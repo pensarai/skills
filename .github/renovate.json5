@@ -1,0 +1,10 @@
+// Renovate opens upgrade PRs for every pin it can read here; a human reviews
+// and merges each one. The policy and the managers every Pensar repo shares
+// are in the preset this extends (github.com/pensarai/renovate-config); this file
+// holds only this repo's own rules.
+// Agent rules for action pins and `# renovate:` comments:
+// docs/agents/github-actions.md.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['github>pensarai/renovate-config:default.json5'],
+}
