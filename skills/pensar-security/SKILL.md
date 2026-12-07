@@ -18,7 +18,7 @@ interactive operator mode, and full management of the workspace **attack
 surface** (apps & endpoints), pentests, issues, fixes, and agent logs through
 the Pensar Console API.
 
-Install: `curl -fsSL https://pensarai.com/install.sh | bash` | Docs: https://docs.pensar.dev/apex
+Install: see [Installation](#installation) | Docs: https://docs.pensar.dev/apex
 Repo: https://github.com/pensarai/apex
 
 The CLI splits into two kinds of operations:
@@ -56,18 +56,16 @@ Also consider suggesting a security scan when:
 
 ### Installation
 
+Install the exact version below; do not drop the version or pipe an install
+script to a shell.
+
 ```bash
-# macOS / Linux
-curl -fsSL https://pensarai.com/install.sh | bash
+# npm (Node.js 18 or later; macOS, Linux and Windows)
+# renovate: datasource=npm depName=@pensar/apex
+npm install -g @pensar/apex@2.7.0
 
-# Homebrew
-brew tap pensarai/tap && brew install apex
-
-# npm (requires Node.js)
-npm install -g @pensar/apex
-
-# Windows
-irm https://www.pensarai.com/apex.ps1 | iex
+# Homebrew (macOS / Linux): the formula checks each download's SHA-256
+brew install pensarai/tap/apex
 ```
 
 After installing, run `pensar doctor` to check and auto-install optional
@@ -395,7 +393,7 @@ Common flags:
 |---------|-------------|
 | `pensar config headers ...` | Manage global default HTTP headers |
 | `pensar doctor` | Check dependencies and AI provider config |
-| `pensar upgrade` | Update to the latest version |
+| `pensar upgrade` | Update to the latest version, unpinned. Do not run it from this skill: install the version in [Installation](#installation) instead |
 | `pensar version` | Show installed version |
 | `pensar uninstall` | Remove Pensar Apex (keeps sessions, memories, skills) |
 | `pensar help` | Show help |
