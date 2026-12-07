@@ -1,0 +1,107 @@
+# Security scan
+# =============
+# The full scan: every advisory in what is already merged, not only what a PR
+# adds. Called every morning by security-daily.yml.
+#
+#   zizmor  zizmor with its online audits, which PRs skip: a pinned action with
+#           a known advisory, an impostor commit, a version comment that does
+#           not match its SHA. Fails on any finding.
+#
+# Without redact, the job keeps its findings as the artifact
+# `security-scan-zizmor-attempt-<n>`.
+#
+# `redact: true` is for a public repo, whose Actions logs, summaries and
+# artifacts anyone can read: the job prints only pass or fail and counts, and
+# keeps no artifact. The detail comes from running the scan locally
+# (`GH_TOKEN=$(gh auth token) zizmor --pedantic .`). Posts nothing anywhere and
+# uses no secrets: zizmor reads advisories with the run's GITHUB_TOKEN. Rules:
+# docs/agents/github-actions.md.
+
+name: Security scan
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'The commit to scan: its lockfiles, workflows and exceptions'
+        required: true
+        type: string
+      redact:
+        description: 'Public repo: print only pass or fail and counts, and keep no findings'
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      # The release binary, not zizmor-action: the action prints no JSON
+      # outside SARIF upload. Checked against the SHA-256 GitHub records for
+      # the release asset before it runs. ci.yml's offline audit runs the
+      # release zizmor-action bundles; Renovate moves both.
+      - name: Install zizmor
+        env:
+          # renovate: datasource=github-release-attachments depName=zizmorcore/zizmor
+          ZIZMOR_VERSION: v1.32.0
+          ZIZMOR_SHA256: bb110cc765eca9cd7efb2e284a956be5974c60027b0970f16397d86208a9957b
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/zizmor-bin"
+          mkdir -p "$bin"
+          curl -fsSL -o "$RUNNER_TEMP/zizmor.tar.gz" \
+            "https://github.com/zizmorcore/zizmor/releases/download/${ZIZMOR_VERSION}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ZIZMOR_SHA256}  $RUNNER_TEMP/zizmor.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/zizmor.tar.gz" -C "$bin" zizmor
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Audit workflows and local actions, online
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REDACT: ${{ inputs.redact }}
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          status=0
+          # zizmor's log names the files it audits; a public run keeps it
+          # unless zizmor fails without a verdict.
+          zizmor --pedantic --format json . > "$RUNNER_TEMP/zizmor.json" 2> "$RUNNER_TEMP/zizmor.log" || status=$?
+          [ "$REDACT" = true ] || cat "$RUNNER_TEMP/zizmor.log" >&2
+          # 0 is clean and 10-14 are findings by severity; anything else is a
+          # failed run, which keeps no artifact so it reads as incomplete.
+          if [ "$status" -ne 0 ] && { [ "$status" -lt 10 ] || [ "$status" -gt 14 ]; }; then
+            [ "$REDACT" != true ] || cat "$RUNNER_TEMP/zizmor.log" >&2
+            echo "::error title=zizmor failed::zizmor exited $status without a verdict."
+            exit 1
+          fi
+          count=$(jq length "$RUNNER_TEMP/zizmor.json")
+          if [ "$REDACT" = true ]; then
+            echo "### zizmor online audit: $([ "$count" -eq 0 ] && echo pass || echo fail), $count findings" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$count" -ne 0 ]; then
+              echo "::error title=zizmor online audit failed::$count findings. This repository's Actions output is public, so the details are left out. Run \`GH_TOKEN=\$(gh auth token) zizmor --pedantic .\` (docs/agents/github-actions.md) to see them."
+            fi
+          else
+            mv "$RUNNER_TEMP/zizmor.json" "$RUNNER_TEMP/out/zizmor.json"
+            echo "### zizmor online audit: $count findings" >> "$GITHUB_STEP_SUMMARY"
+            jq -r '.[] | "::error title=zizmor \(.ident)::\(.desc) (\(.locations[0].symbolic.key.Local.verbatim_path // "?"))"' \
+              "$RUNNER_TEMP/out/zizmor.json"
+          fi
+          [ "$count" -eq 0 ]
+      - name: Keep the findings
+        if: always() && !inputs.redact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: security-scan-zizmor-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/out/zizmor.json
+          retention-days: 30
+          if-no-files-found: ignore
