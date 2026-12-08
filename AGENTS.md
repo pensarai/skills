@@ -10,7 +10,7 @@ The facts shared skills and agents read to work in this repo.
 | ---------- | ----- |
 | Trunk      | `main` |
 | Bootstrap  | None. |
-| Validation | `git diff --check` is clean |
+| Validation | `git diff --check` is clean, and `zizmor --pedantic --offline .` reports no findings |
 | Format     | None; there is no formatter. |
 
 ## Non-negotiables

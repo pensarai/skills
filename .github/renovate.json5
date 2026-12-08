@@ -1,0 +1,28 @@
+// Renovate opens upgrade PRs for every pin it can read here; a human reviews
+// and merges each one. The policy and the managers every Pensar repo shares
+// are in the preset this extends (github.com/pensarai/renovate-config); this file
+// holds only this repo's own rules.
+// Agent rules for action pins and `# renovate:` comments:
+// docs/agents/github-actions.md and docs/agents/skill-scripts.md.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['github>pensarai/renovate-config:default.json5'],
+
+  customManagers: [
+    {
+      // A global npm install a SKILL.md tells an agent to run, with the
+      // comment above it, inside its code block:
+      //   # renovate: datasource=npm depName=@pensar/apex
+      //   npm install -g @pensar/apex@2.7.0
+      // The package is read from the install line, so the comment cannot point
+      // the lookup at another package. The preset exempts @pensar/apex on this
+      // manager from the release-age wait.
+      customType: 'regex',
+      description: 'Global npm installs in skills',
+      managerFilePatterns: ['/^skills/[^/]+/SKILL\\.md$/'],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>npm) depName=\\S+\\s+npm install -g (?<depName>@?[^@\\s]+)@(?<currentValue>\\d\\S*)',
+      ],
+    },
+  ],
+}
