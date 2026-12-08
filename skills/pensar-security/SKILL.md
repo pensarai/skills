@@ -64,9 +64,16 @@ script to a shell.
 # renovate: datasource=npm depName=@pensar/apex
 npm install -g @pensar/apex@2.7.0
 
-# Homebrew (macOS / Linux): the formula checks each download's SHA-256
+# Homebrew (macOS / Linux): a standalone binary; the formula checks each
+# download's SHA-256
 brew install pensarai/tap/apex
 ```
+
+The npm package runs the CLI commands with Node.js, but interactive operator
+mode (a bare `pensar`) also needs Bun 1.0 or later on `PATH`; without it,
+`pensar` exits with "TUI mode requires Bun". Install Bun through a package
+manager, never its `curl | bash` script. The Homebrew install needs no Bun. On
+Windows, interactive mode needs the npm package and Bun.
 
 After installing, run `pensar doctor` to check and auto-install optional
 dependencies (e.g., nmap). Full setup guide: https://docs.pensar.dev/apex/overview/getting-started
