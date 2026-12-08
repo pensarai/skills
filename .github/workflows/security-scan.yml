@@ -13,9 +13,9 @@
 # `redact: true` is for a public repo, whose Actions logs, summaries and
 # artifacts anyone can read: the job prints only pass or fail and counts, and
 # keeps no artifact. The detail comes from running the scan locally
-# (`GH_TOKEN=$(gh auth token) zizmor --pedantic .`). Posts nothing anywhere and
-# uses no secrets: zizmor reads advisories with the run's GITHUB_TOKEN. Rules:
-# docs/agents/github-actions.md.
+# (`GH_TOKEN=$(gh auth token) zizmor --pedantic --strict-collection .`). Posts
+# nothing anywhere and uses no secrets: zizmor reads advisories with the run's
+# GITHUB_TOKEN. Rules: docs/agents/github-actions.md.
 
 name: Security scan
 
@@ -74,8 +74,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           status=0
           # zizmor's log names the files it audits; a public run keeps it
-          # unless zizmor fails without a verdict.
-          zizmor --pedantic --format json . > "$RUNNER_TEMP/zizmor.json" 2> "$RUNNER_TEMP/zizmor.log" || status=$?
+          # unless zizmor fails without a verdict. --strict-collection fails
+          # on a workflow zizmor cannot parse, which it otherwise skips.
+          zizmor --pedantic --strict-collection --format json . > "$RUNNER_TEMP/zizmor.json" 2> "$RUNNER_TEMP/zizmor.log" || status=$?
           [ "$REDACT" = true ] || cat "$RUNNER_TEMP/zizmor.log" >&2
           # 0 is clean and 10-14 are findings by severity; anything else is a
           # failed run, which keeps no artifact so it reads as incomplete.
@@ -88,7 +89,7 @@ jobs:
           if [ "$REDACT" = true ]; then
             echo "### zizmor online audit: $([ "$count" -eq 0 ] && echo pass || echo fail), $count findings" >> "$GITHUB_STEP_SUMMARY"
             if [ "$count" -ne 0 ]; then
-              echo "::error title=zizmor online audit failed::$count findings. This repository's Actions output is public, so the details are left out. Run \`GH_TOKEN=\$(gh auth token) zizmor --pedantic .\` (docs/agents/github-actions.md) to see them."
+              echo "::error title=zizmor online audit failed::$count findings. This repository's Actions output is public, so the details are left out. Run \`GH_TOKEN=\$(gh auth token) zizmor --pedantic --strict-collection .\` (docs/agents/github-actions.md) to see them."
             fi
           else
             mv "$RUNNER_TEMP/zizmor.json" "$RUNNER_TEMP/out/zizmor.json"
