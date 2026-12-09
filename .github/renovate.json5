@@ -6,7 +6,11 @@
 // docs/agents/github-actions.md and docs/agents/skill-scripts.md.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: ['github>pensarai/renovate-config:default.json5'],
+  // This repository is public, so it extends public.json5 too.
+  extends: [
+    'github>pensarai/renovate-config:default.json5',
+    'github>pensarai/renovate-config:public.json5',
+  ],
 
   customManagers: [
     {
