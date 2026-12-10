@@ -12,6 +12,7 @@ The facts shared skills and agents read to work in this repo.
 | Bootstrap  | None. |
 | Validation | `git diff --check` is clean, and `zizmor --pedantic --offline .` reports no findings |
 | Format     | None; there is no formatter. |
+| Review     | [`REVIEW.md`](REVIEW.md): what reviewers and review agents check and how they report it |
 
 ## Non-negotiables
 
@@ -21,6 +22,10 @@ The rules that keep getting re-decided, and where the detail lives. Each is enfo
 | --- | --- |
 | **Actions pinned to a SHA, images to a digest, jobs least-privilege**; `zizmor` enforces it | [GitHub Actions](docs/agents/github-actions.md#github-actions--pinned-to-a-commit-sha) |
 | **Skill scripts download only pinned, checksum-checked files; no `curl \| bash`**: customers run them on their own machines | [Skill scripts](docs/agents/skill-scripts.md#skill-scripts--pinned-and-checked-downloads) |
+
+## Review guidelines
+
+When you review a pull request in this repo, or are asked to, follow [`REVIEW.md`](REVIEW.md): what to report, the P1–P3 severities, how to review code behind a feature flag, and the comment format. It applies to every reviewer, Codex included.
 
 ## Topic files
 
