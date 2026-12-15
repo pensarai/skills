@@ -10,7 +10,7 @@ The facts shared skills and agents read to work in this repo.
 | ---------- | ----- |
 | Trunk      | `main` |
 | Bootstrap  | None. |
-| Validation | `git diff --check` is clean, and `zizmor --pedantic --offline .` reports no findings |
+| Validation | `git diff --check` is clean, `zizmor --pedantic --offline .` reports no findings, and `actionlint` passes (CI's `actionlint` job; [GitHub Actions](docs/agents/github-actions.md#github-actions--pinned-to-a-commit-sha)) |
 | Format     | None; there is no formatter. |
 | Review     | [`REVIEW.md`](REVIEW.md): what reviewers and review agents check and how they report it |
 
