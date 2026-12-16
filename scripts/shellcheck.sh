@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-shebang='^#![[:space:]]*([^[:space:]]*/)?(env[[:space:]]+)?(ba|da|k)?sh([[:space:]]|$)'
+shebang='^#![[:space:]]*([^[:space:]]*/)?(env[[:space:]]+((-S|-i|--split-string|--ignore-environment)[[:space:]]+)*)?(ba|da|k)?sh([[:space:]]|$)'
 files=()
 while IFS= read -r -d '' file; do
   if [[ "$file" == *.sh ]]; then
